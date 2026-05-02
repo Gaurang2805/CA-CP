@@ -19,14 +19,27 @@ public class InputParser {
 
     private void extractConstraints(String text, ProblemModel model) {
 
-        // Pattern to detect things like: N <= 100000 or N ≤ 10^5
-        Pattern pattern = Pattern.compile("([A-Za-z]+)\\s*(<=|≤)\\s*(\\d+)");
-        Matcher matcher = pattern.matcher(text);
+    // Match: N <= 100000 OR N <= 10^5
+    Pattern pattern = Pattern.compile("([A-Za-z]+)\\s*(<=|≤)\\s*(\\d+)(\\^\\d+)?");
+    Matcher matcher = pattern.matcher(text);
 
-        while (matcher.find()) {
-            String variable = matcher.group(1).toUpperCase();
-            Long value = Long.parseLong(matcher.group(3));
-            model.setConstraint(variable, value);
+    while (matcher.find()) {
+
+        String variable = matcher.group(1).toUpperCase();
+        long base = Long.parseLong(matcher.group(3));
+
+        String powerPart = matcher.group(4);
+
+        long value;
+
+        if (powerPart != null) {
+            int power = Integer.parseInt(powerPart.substring(1));
+            value = (long) Math.pow(base, power);
+        } else {
+            value = base;
+        }
+
+        model.setConstraint(variable, value);
         }
     }
 
@@ -34,10 +47,14 @@ public class InputParser {
 
     String lower = text.toLowerCase();
 
-    if (lower.contains("sort")) {
-        model.setProblemType("SORTING");
+    if (lower.contains("unsorted")) {
+        model.setSorted(false);
+    } else if (lower.contains("sorted")) {
+        model.setSorted(true);
+    }
 
-    } else if (lower.contains("search")) {
+
+    if (lower.contains("search")) {
         model.setProblemType("SEARCHING");
 
     } else if (lower.contains("shortest path")) {
@@ -48,6 +65,9 @@ public class InputParser {
 
     } else if (lower.contains("range query") || lower.contains("range queries")) {
         model.setProblemType("RANGE_QUERY");
+
+    } else if (lower.contains("sort")) {
+        model.setProblemType("SORTING");
 
     } else {
         model.setProblemType("UNKNOWN");

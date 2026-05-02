@@ -1,5 +1,6 @@
 package com.cars.presentation;
 
+import com.cars.decision.ReasonGenerator;
 import com.cars.model.ProblemModel;
 import com.cars.model.Algorithm;
 import com.cars.decision.RecommendationEngine;
@@ -38,11 +39,20 @@ public class Main {
         Algorithm recommended = engine.recommend(model);
 
         if (recommended != null) {
-            System.out.println("\nRecommended Algorithm: " + recommended.getName());
-            System.out.println("Time Complexity: " + recommended.getTimeComplexity());
+
+        System.out.println("\nRecommended Algorithm: " + recommended.getName());
+        System.out.println("Time Complexity: " + recommended.getTimeComplexity());
+
+        // Generate reasoning
+        ReasonGenerator reasonGenerator = new ReasonGenerator();
+        String reason = reasonGenerator.generateReason(recommended, model);
+
+        System.out.println("\n--- Reasoning ---");
+        System.out.println(reason);
+
         } else {
             System.out.println("\nNo suitable algorithm found.");
         }
-        scanner.close();
-    }
+        scanner.close(); // Step 15.1
+    }  
 }

@@ -5,8 +5,18 @@ import java.util.Map;
 
 public class ProblemModel {
 
+    private boolean isSorted;
+
     private Map<String, Long> constraints;
     private String problemType;
+
+    public boolean isSorted() {
+    return isSorted;
+}
+
+    public void setSorted(boolean sorted) {
+        isSorted = sorted;
+    }
 
     public ProblemModel() {
         this.constraints = new HashMap<>();
