@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Algorithm Recommender</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f6f8;
+            text-align: center;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        textarea {
+            width: 60%;
+            height: 150px;
+            padding: 10px;
+            font-size: 16px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            margin-top: 10px;
+            cursor: pointer;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            background: white;
+            display: inline-block;
+            text-align: left;
+            width: 60%;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        pre {
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Constraint-Driven Algorithm Recommendation System</h1>
+
+<textarea id="inputText" placeholder="Enter problem statement..."></textarea><br>
+
+<button onclick="recommend()">Get Recommendation</button>
+
+<div class="result" id="output" style="display:none;"></div>
+
+<script>
+function recommend() {
+
+    const text = document.getElementById("inputText").value;
+
+    fetch("/api/recommend", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ problemText: text })
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        document.getElementById("output").style.display = "block";
+
+        document.getElementById("output").innerHTML = `
+            <h3>Recommended Algorithm:</h3>
+            <p><b>${data.algorithm}</b></p>
+
+            <h3>Time Complexity:</h3>
+            <p>${data.complexity}</p>
+
+            <h3>Reason:</h3>
+            <pre>${data.reason}</pre>
+        `;
+    })
+    .catch(err => {
+        alert("Error connecting to backend");
+        console.error(err);
+    });
+}
+</script>
+
+</body>
+</html>
